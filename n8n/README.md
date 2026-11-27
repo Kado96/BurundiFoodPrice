@@ -18,6 +18,16 @@ Les rapports utilisent les **noms** (agent / marché / commune / produit), jamai
 
 Variable optionnelle frontend : `VITE_N8N_WEBHOOK_URL`.
 
+## Publication automatique vers le Blog QuickSales (Synergie BFP & QuickSales)
+
+À chaque nouvelle observation de prix validée / enregistrée (événement `collect`), n8n publie simultanément un article sur le blog de la marketplace **QuickSales** via son endpoint dédié `POST /api/auto-blog/`.
+
+### Variables d'environnement n8n (optionnelles avec valeurs par défaut) :
+- `QUICKSALES_API_URL` : URL de base de l'API QuickSales (défaut : `https://quicksales-ywr7.onrender.com`).
+- `QUICKSALES_AUTO_BLOG_KEY` : Clé secrète d'authentification pour l'entête `X-Auto-Blog-Key` (défaut : `default-dev-secret-key-bfp-2026`).
+
+> **Tolérance aux pannes (`continueOnFail: true`) :** L'envoi vers le blog QuickSales n'interrompt jamais l'envoi de l'alerte email instantanée ni le reste du pipeline en cas de coupure temporaire du backend QuickSales.
+
 ## Déploiement workflow (gratuit, local)
 
 GitHub Actions est **désactivé** (facturation). Après une modif des JSON n8n :
@@ -45,4 +55,10 @@ Sur [cron-job.org](https://cron-job.org) (compte gratuit) :
    - Schedule : **17:50** Africa/Bujumbura (`50 17 * * *` en TZ Bujumbura, ou `50 15 * * *` en UTC)
    - Pour que n8n soit réveillé quand le schedule 18:00 envoie le mail
 
-Sans le job B, le rapport 18h peut rater si n8n dort entre deux pings horaires.
+3. **Job C — déclencher le rapport 18h** (recommandé sur Render Free)
+   - URL : `https://n8n-ajs5.onrender.com/webhook/bfp-daily-report`
+   - Schedule : **18:00** Africa/Bujumbura
+   - Method : **GET**
+   - Envoie le même mail que le schedule n8n (quotidien + mensuel/trim/annuel si fin de période)
+
+Sans les jobs B/C, le rapport 18h peut rater si n8n dort.
